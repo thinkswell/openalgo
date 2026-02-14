@@ -53,16 +53,13 @@ export default function GoCharting() {
   // JSON output
   const [generatedJson, setGeneratedJson] = useState<string>('')
 
-  // API key state
-  const [apiKey, setApiKey] = useState<string>('')
-
   // Host config state for webhook URL
   const [hostConfig, setHostConfig] = useState<{ host_server: string; is_localhost: boolean } | null>(null)
 
   // Refs
   const inputWrapperRef = useRef<HTMLDivElement>(null)
 
-  // Fetch host configuration and API key on mount
+  // Fetch host configuration on mount
   useEffect(() => {
     const fetchHostConfig = async () => {
       try {
@@ -77,19 +74,7 @@ export default function GoCharting() {
         })
       }
     }
-    const fetchApiKey = async () => {
-      try {
-        const response = await fetch('/playground/api-key', { credentials: 'include' })
-        if (response.ok) {
-          const data = await response.json()
-          setApiKey(data.api_key || '')
-        }
-      } catch {
-        // Silently fail - API key may not exist yet
-      }
-    }
     fetchHostConfig()
-    fetchApiKey()
   }, [])
 
   // Get webhook URL from host config or fallback to window.location.origin
@@ -160,7 +145,7 @@ export default function GoCharting() {
     }
 
     const json = {
-      apikey: apiKey || 'YOUR_API_KEY',
+      apikey: 'YOUR_API_KEY',
       strategy: 'GoCharting Alert',
       symbol: symbol,
       exchange: exchange,
